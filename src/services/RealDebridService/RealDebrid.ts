@@ -32,7 +32,6 @@ export async function download_torrent_file(
   link: string
 ): Promise<ArrayBuffer> {
   console.log(link);
-  //TODO: Sometimes link returns a magnet: which makes link fail to be a proper url
   const url = new URL(link);
   console.log(url);
   const response = await fetch(url.toString());

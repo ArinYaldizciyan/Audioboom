@@ -88,12 +88,11 @@ export class AudiobookRepository {
     return prisma.audiobookData.findMany({
       where: {
         status: {
-          in: ["downloading", "queued", "processing"],
+          in: ["downloading", "queued", "processing", "uploading"],
         },
       },
     });
   }
-  
 }
 
 // Types

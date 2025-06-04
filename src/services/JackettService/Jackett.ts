@@ -126,7 +126,6 @@ export async function searchAudiobooks(
   console.log(indexers);
   // Find audiobook categories for each indexer
   const searchPromises = indexers.map(async (indexer) => {
-    //TODO: Consider that some categories are "Audio Book and others are audiobook"
     const audiobookCategories = findCategoriesByName(indexer, [
       "audiobook",
       "audio book",

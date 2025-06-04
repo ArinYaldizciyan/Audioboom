@@ -66,7 +66,6 @@ interface OpenLibrarySearchResponse {
   start: number;
 }
 
-//TODO: Add abort controller to the fetch request, so new autocompletes cancel previous ones
 export default function BookSearchCard({ handleSearch }: BookSearchCardProps) {
   const searchParams = useSearchParams();
   const [autocomplete, setAutocomplete] = useState<BookInfo[]>([]);

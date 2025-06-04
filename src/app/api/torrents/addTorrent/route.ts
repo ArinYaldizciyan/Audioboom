@@ -22,7 +22,6 @@ export async function POST(req: NextRequest) {
     return new NextResponse("No link provided", { status: 400 });
   }
 
-  //TODO: Handle case where link is IMMEDIATELY a magnet link. Where no redirect is needed.
   try {
     let torrent_id = "";
 

@@ -19,9 +19,11 @@ export const API_CONFIG = {
     },
   },
   MEDIAFLOW: {
-    BASE_URL: "https://arinyaldizciyan-mediaflow-proxy.elfhosted.com", // Default local development URL
+    getBaseUrl: () => process.env.MEDIAFLOW_PROXY_URL,
     ENDPOINTS: {
       PROXY: "/proxy/stream",
+      IP: "/proxy/ip",
+      GENERATE_URLS: "/generate_urls",
     },
   },
 } as const;
