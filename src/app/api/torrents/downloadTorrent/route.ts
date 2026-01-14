@@ -4,6 +4,7 @@ import { whatwgToNodeStream } from "@/services/FileService/File";
 import { NextRequest, NextResponse } from "next/server";
 import { PassThrough } from "stream";
 import { AudiobookRepository } from "@/services/RepositoryService/AudiobookRepository";
+import { applyMediaflowProxyToLinks } from "@/services/MediaflowProxyService/MediaflowProxy";
 
 export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
@@ -27,62 +28,69 @@ export async function GET(req: NextRequest) {
     recordInfo.debrid_links
   );
 
-  const { readable, writable } = new TransformStream();
+  //Test mediaflow proxy here
+  const mediaflow_links = await applyMediaflowProxyToLinks(
+    downloadable_links.map((link) => link.download_link)
+  );
 
-  const archive = archiver("zip", { zlib: { level: 9 } });
-  archive.on("error", (err) => {
-    archive.abort();
-    throw err;
-  });
+  console.log(mediaflow_links);
 
-  const passThrough = new PassThrough();
-  archive.pipe(passThrough);
+  // const { readable, writable } = new TransformStream();
 
-  passThrough.on("error", (err) => {
-    console.error("PassThrough Error", err);
-    archive.abort();
-  });
+  // const archive = archiver("zip", { zlib: { level: 9 } });
+  // archive.on("error", (err) => {
+  //   archive.abort();
+  //   throw err;
+  // });
 
-  //handle abort
-  req.signal.onabort = () => {
-    console.log("Aborted");
-    archive.abort();
-  };
+  // const passThrough = new PassThrough();
+  // archive.pipe(passThrough);
 
-  (async () => {
-    try {
-      const writer = writable.getWriter();
-      for await (const chunk of passThrough) {
-        const uint8 = new Uint8Array(chunk);
-        writer.write(uint8);
-      }
-      await writer.close();
-    } catch (err) {
-      console.error("Writable Error", err);
-      archive.abort();
-    }
-  })().catch((err) => {
-    console.error("Pipeline Error", err);
-  });
+  // passThrough.on("error", (err) => {
+  //   console.error("PassThrough Error", err);
+  //   archive.abort();
+  // });
 
-  for (const link of downloadable_links) {
-    const response = await fetch(link.download_link);
-    if (!response.ok) {
-      throw new Error(
-        `Download failed for ${link.download_link} – status ${response.status}`
-      );
-    }
+  // //handle abort
+  // req.signal.onabort = () => {
+  //   console.log("Aborted");
+  //   archive.abort();
+  // };
 
-    const nodeStream = whatwgToNodeStream(response.body);
-    archive.append(nodeStream, { name: link.fileName });
-  }
+  // (async () => {
+  //   try {
+  //     const writer = writable.getWriter();
+  //     for await (const chunk of passThrough) {
+  //       const uint8 = new Uint8Array(chunk);
+  //       writer.write(uint8);
+  //     }
+  //     await writer.close();
+  //   } catch (err) {
+  //     console.error("Writable Error", err);
+  //     archive.abort();
+  //   }
+  // })().catch((err) => {
+  //   console.error("Pipeline Error", err);
+  // });
 
-  archive.finalize();
+  // for (const link of downloadable_links) {
+  //   const response = await fetch(link.download_link);
+  //   if (!response.ok) {
+  //     throw new Error(
+  //       `Download failed for ${link.download_link} – status ${response.status}`
+  //     );
+  //   }
 
-  return new NextResponse(readable, {
-    headers: {
-      "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename=${recordInfo.title}.zip`,
-    },
-  });
+  //   const nodeStream = whatwgToNodeStream(response.body);
+  //   archive.append(nodeStream, { name: link.fileName });
+  // }
+
+  // archive.finalize();
+
+  // return new NextResponse(readable, {
+  //   headers: {
+  //     "Content-Type": "application/zip",
+  //     "Content-Disposition": `attachment; filename=${recordInfo.title}.zip`,
+  //   },
+  // });
 }
